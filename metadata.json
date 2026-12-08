@@ -1,0 +1,6 @@
+{
+  "name": "Rock Paper Scissors Arcade",
+  "description": "A modern futuristic Rock Paper Scissors arcade game with Player vs Computer AI difficulty levels, Two Player mode, live scoreboard, sound effects, confetti, and light/dark themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

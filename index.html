@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rock Paper Scissors Arcade — Play vs AI or 2 Player</title>
+    <meta
+      name="description"
+      content="A modern futuristic Rock Paper Scissors arcade game with Player vs Computer AI difficulty levels, Two Player mode, live scoreboard, sound effects, confetti, and light/dark themes."
+    />
+    <meta property="og:title" content="Rock Paper Scissors Arcade" />
+    <meta
+      property="og:description"
+      content="Choose your move and beat your opponent in Player vs Computer or Two Player local arcade mode."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <!-- Atmospheric Arcade Backdrop -->
+    <div class="ambient-backdrop" aria-hidden="true">
+      <img
+        src="/src/assets/images/arcade_arena_backdrop_1796742384611.jpg"
+        alt=""
+        class="backdrop-image"
+        referrerpolicy="no-referrer"
+      />
+      <div class="backdrop-overlay"></div>
+      <div class="backdrop-grid"></div>
+      <div class="backdrop-orb orb-purple"></div>
+      <div class="backdrop-orb orb-cyan"></div>
+      <div class="backdrop-orb orb-blue"></div>
+    </div>
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Persistent 3-Zone Top Bar -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <!-- Zone 1: Brand Wordmark -->
+        <button type="button" class="brand-wordmark" data-nav="home" aria-label="Rock Paper Scissors Home">
+          Rock Paper Scissors
+        </button>
+
+        <!-- Zone 2: Primary Navigation -->
+        <nav class="top-nav" aria-label="Main navigation">
+          <button type="button" class="nav-link is-active" data-nav="home">Home</button>
+          <button type="button" class="nav-link" data-nav="game">Arena</button>
+          <button type="button" class="nav-link" data-nav="stats">Stats &amp; History</button>
+          <button type="button" class="nav-link" data-nav="rules">How to Play</button>
+        </nav>
+
+        <!-- Zone 3: Sound & Theme Controls -->
+        <div class="header-actions">
+          <button
+            type="button"
+            id="sound-toggle-btn"
+            class="icon-toggle-btn"
+            aria-pressed="true"
+            aria-label="Toggle sound effects"
+            title="Toggle sound effects"
+          >
+            <svg class="btn-svg icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="btn-svg icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span id="sound-toggle-label" class="toggle-label">Sound On</span>
+          </button>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="icon-toggle-btn"
+            aria-pressed="true"
+            aria-label="Toggle light and dark theme"
+            title="Switch light or dark theme"
+          >
+            <svg class="btn-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="btn-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span id="theme-toggle-label" class="toggle-label">Dark</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Application Shell -->
+    <main class="app-shell">
+      <!-- ==================== VIEW 1: HOME SCREEN ==================== -->
+      <section id="home-view" class="view-section is-visible" aria-labelledby="hero-title">
+        <div class="hero-stage">
+          <div class="hero-header">
+            <h1 id="hero-title" class="hero-title">ROCK PAPER SCISSORS</h1>
+            <p class="hero-subtitle">Choose Your Move. Beat Your Opponent!</p>
+          </div>
+
+          <!-- Three Large Animated Showcase Icons -->
+          <div class="hero-emblems" role="group" aria-label="Game moves showcase">
+            <button type="button" class="emblem-card emblem-rock" data-quick-move="rock" aria-label="Start playing with Rock">
+              <span class="emblem-ring" aria-hidden="true"></span>
+              <span class="emblem-icon" aria-hidden="true">🪨</span>
+              <span class="emblem-name">Rock</span>
+              <span class="emblem-desc">Crushes Scissors</span>
+            </button>
+
+            <button type="button" class="emblem-card emblem-paper" data-quick-move="paper" aria-label="Start playing with Paper">
+              <span class="emblem-ring" aria-hidden="true"></span>
+              <span class="emblem-icon" aria-hidden="true">📄</span>
+              <span class="emblem-name">Paper</span>
+              <span class="emblem-desc">Covers Rock</span>
+            </button>
+
+            <button type="button" class="emblem-card emblem-scissors" data-quick-move="scissors" aria-label="Start playing with Scissors">
+              <span class="emblem-ring" aria-hidden="true"></span>
+              <span class="emblem-icon" aria-hidden="true">✂️</span>
+              <span class="emblem-name">Scissors</span>
+              <span class="emblem-desc">Cuts Paper</span>
+            </button>
+          </div>
+
+          <!-- Home Action Buttons -->
+          <div class="hero-actions">
+            <button type="button" id="btn-play-game" class="arcade-btn arcade-btn-primary">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <span>Play Game</span>
+            </button>
+
+            <button type="button" id="btn-play-computer" class="arcade-btn arcade-btn-secondary">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+              <span>Play with Computer</span>
+            </button>
+
+            <button type="button" id="btn-two-player" class="arcade-btn arcade-btn-secondary">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Two Player Mode</span>
+            </button>
+
+            <button type="button" id="btn-how-to-play" class="arcade-btn arcade-btn-ghost">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span>How to Play</span>
+            </button>
+          </div>
+
+          <!-- Clean Typographic Quick Stats Strip -->
+          <div class="hero-metrics" aria-label="Career summary">
+            <div class="hero-metric">
+              <span class="metric-label">Total Games</span>
+              <span id="home-total-games" class="metric-value tabular-nums">0</span>
+            </div>
+            <span class="metric-divider" aria-hidden="true"></span>
+            <div class="hero-metric">
+              <span class="metric-label">Win Rate</span>
+              <span id="home-win-rate" class="metric-value tabular-nums">0%</span>
+            </div>
+            <span class="metric-divider" aria-hidden="true"></span>
+            <div class="hero-metric">
+              <span class="metric-label">Best Streak</span>
+              <span id="home-best-streak" class="metric-value tabular-nums">0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: GAME ARENA ==================== -->
+      <section id="game-view" class="view-section" aria-labelledby="arena-heading" hidden>
+        <h2 id="arena-heading" class="sr-only">Game Arena</h2>
+
+        <!-- Arena Mode & Difficulty Toolbar -->
+        <div class="arena-toolbar glass-panel">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Mode</span>
+            <div class="segmented-control" role="tablist" aria-label="Select game mode">
+              <button
+                type="button"
+                id="mode-pvc-btn"
+                class="segment-btn is-active"
+                role="tab"
+                aria-selected="true"
+                data-mode="pvc"
+              >
+                Player vs Computer
+              </button>
+              <button
+                type="button"
+                id="mode-pvp-btn"
+                class="segment-btn"
+                role="tab"
+                aria-selected="false"
+                data-mode="pvp"
+              >
+                Two Player Mode
+              </button>
+            </div>
+          </div>
+
+          <div id="difficulty-group" class="toolbar-group">
+            <span class="toolbar-label">Difficulty</span>
+            <div class="segmented-control" role="radiogroup" aria-label="Computer difficulty">
+              <button type="button" class="segment-btn" data-difficulty="easy" role="radio" aria-checked="false">
+                Easy
+              </button>
+              <button type="button" class="segment-btn is-active" data-difficulty="medium" role="radio" aria-checked="true">
+                Medium
+              </button>
+              <button type="button" class="segment-btn" data-difficulty="hard" role="radio" aria-checked="false">
+                Hard
+              </button>
+            </div>
+          </div>
+
+          <div id="pvp-info-group" class="toolbar-group" hidden>
+            <span class="toolbar-label">Local Duel</span>
+            <span class="toolbar-note">Pass &amp; Play · Hidden Selections</span>
+          </div>
+        </div>
+
+        <!-- Live Scoreboard -->
+        <section class="scoreboard glass-panel" aria-label="Live Scoreboard">
+          <div class="score-cell score-p1">
+            <span id="label-p1-wins" class="score-label">Your Wins</span>
+            <span id="score-p1-wins" class="score-number tabular-nums">0</span>
+          </div>
+
+          <div class="score-cell score-p2">
+            <span id="label-p2-wins" class="score-label">Computer Wins</span>
+            <span id="score-p2-wins" class="score-number tabular-nums">0</span>
+          </div>
+
+          <div class="score-cell score-draws">
+            <span class="score-label">Draws</span>
+            <span id="score-draws" class="score-number tabular-nums">0</span>
+          </div>
+
+          <div class="score-cell score-rounds">
+            <span class="score-label">Total Rounds</span>
+            <span id="score-total-rounds" class="score-number tabular-nums">0</span>
+          </div>
+
+          <div class="score-cell score-streak">
+            <span class="score-label">Current Win Streak</span>
+            <span id="score-win-streak" class="score-number tabular-nums">0</span>
+          </div>
+        </section>
+
+        <!-- Main Battle Arena -->
+        <div class="battle-arena glass-panel">
+          <!-- Turn / Status Prompt -->
+          <div id="turn-banner" class="turn-banner" aria-live="polite">
+            Choose Rock, Paper, or Scissors to start the round!
+          </div>
+
+          <!-- Two Combatants + Center Clash Stage -->
+          <div class="combatants-grid">
+            <!-- Left Side: Player 1 / You -->
+            <div id="p1-card" class="combatant-stage">
+              <div class="combatant-header">
+                <span id="p1-name" class="combatant-name">You</span>
+                <span id="p1-state-text" class="combatant-state">Ready</span>
+              </div>
+              <div id="p1-display" class="move-display" aria-label="Player 1 move">
+                <span id="p1-move-icon" class="move-emoji">❔</span>
+              </div>
+              <span id="p1-move-label" class="move-label-text">Awaiting Move</span>
+            </div>
+
+            <!-- Center Clash / Countdown / Result Display -->
+            <div class="clash-center">
+              <div id="vs-badge" class="vs-emblem" aria-hidden="true">VS</div>
+
+              <div id="countdown-stage" class="countdown-stage" hidden aria-live="assertive">
+                <span id="countdown-text" class="countdown-number">3</span>
+              </div>
+
+              <div id="result-box" class="result-box" hidden aria-live="polite">
+                <h3 id="result-headline" class="result-headline">YOU WIN!</h3>
+                <p id="result-reason" class="result-reason">Rock crushes Scissors.</p>
+                <p id="result-motivation" class="result-motivation">Unstoppable precision!</p>
+              </div>
+            </div>
+
+            <!-- Right Side: Computer / Player 2 -->
+            <div id="p2-card" class="combatant-stage">
+              <div class="combatant-header">
+                <span id="p2-name" class="combatant-name">Computer</span>
+                <span id="p2-state-text" class="combatant-state">Medium AI</span>
+              </div>
+              <div id="p2-display" class="move-display" aria-label="Opponent move">
+                <span id="p2-move-icon" class="move-emoji">🤖</span>
+              </div>
+              <span id="p2-move-label" class="move-label-text">Ready to Battle</span>
+            </div>
+          </div>
+
+          <!-- Move Selection Controls -->
+          <div class="move-picker" role="group" aria-label="Select your move">
+            <button type="button" class="move-btn move-btn-rock" data-move="rock">
+              <span class="move-btn-icon" aria-hidden="true">🪨</span>
+              <span class="move-btn-title">Rock</span>
+              <span class="move-btn-key">Key R · 1</span>
+            </button>
+
+            <button type="button" class="move-btn move-btn-paper" data-move="paper">
+              <span class="move-btn-icon" aria-hidden="true">📄</span>
+              <span class="move-btn-title">Paper</span>
+              <span class="move-btn-key">Key P · 2</span>
+            </button>
+
+            <button type="button" class="move-btn move-btn-scissors" data-move="scissors">
+              <span class="move-btn-icon" aria-hidden="true">✂️</span>
+              <span class="move-btn-title">Scissors</span>
+              <span class="move-btn-key">Key S · 3</span>
+            </button>
+          </div>
+
+          <!-- Game Action Controls -->
+          <div class="arena-controls">
+            <button type="button" id="btn-next-round" class="control-btn control-btn-primary">
+              Next Round
+            </button>
+            <button type="button" id="btn-play-again" class="control-btn control-btn-accent">
+              Play Again
+            </button>
+            <button type="button" id="btn-change-mode" class="control-btn">
+              Change Game Mode
+            </button>
+            <button type="button" id="btn-reset-score" class="control-btn control-btn-danger">
+              Reset Score
+            </button>
+            <button type="button" id="btn-back-home" class="control-btn">
+              Back to Home
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Recent History Preview (Last 10 Rounds) -->
+        <section class="arena-history glass-panel" aria-labelledby="arena-history-title">
+          <div class="panel-header">
+            <div>
+              <h3 id="arena-history-title" class="panel-title">Recent Rounds</h3>
+              <p class="panel-subtitle">Last 10 rounds · Saved automatically</p>
+            </div>
+            <button type="button" class="text-action-btn" data-nav="stats">
+              View Full Statistics
+            </button>
+          </div>
+          <div id="arena-history-list" class="history-list"></div>
+        </section>
+      </section>
+
+      <!-- ==================== VIEW 3: STATS & HISTORY ==================== -->
+      <section id="stats-view" class="view-section" aria-labelledby="stats-heading" hidden>
+        <div class="section-header-row">
+          <div>
+            <h2 id="stats-heading" class="section-title">Statistics &amp; Match History</h2>
+            <p class="section-subtitle">Your lifetime record, streaks, move tendencies, and last 10 rounds.</p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" class="arcade-btn arcade-btn-secondary" data-nav="game">
+              Return to Arena
+            </button>
+            <button type="button" id="btn-reset-all-stats" class="arcade-btn arcade-btn-danger">
+              Reset All Statistics
+            </button>
+          </div>
+        </div>
+
+        <!-- Lifetime KPI Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-card glass-panel">
+            <span class="kpi-label">Win Percentage</span>
+            <span id="stat-win-percent" class="kpi-value tabular-nums">0%</span>
+            <span class="kpi-footnote">Player vs Computer record</span>
+          </div>
+
+          <div class="kpi-card glass-panel">
+            <span class="kpi-label">Total Games Played</span>
+            <span id="stat-total-games" class="kpi-value tabular-nums">0</span>
+            <span id="stat-wld-summary" class="kpi-footnote tabular-nums">0W · 0L · 0D</span>
+          </div>
+
+          <div class="kpi-card glass-panel">
+            <span class="kpi-label">Best Winning Streak</span>
+            <span id="stat-best-streak" class="kpi-value tabular-nums">0</span>
+            <span id="stat-current-streak-note" class="kpi-footnote tabular-nums">Current streak: 0</span>
+          </div>
+
+          <div class="kpi-card glass-panel">
+            <span class="kpi-label">Favorite Move</span>
+            <span id="stat-favorite-move" class="kpi-value">—</span>
+            <span id="stat-favorite-count" class="kpi-footnote tabular-nums">No rounds played yet</span>
+          </div>
+        </div>
+
+        <!-- Two-Column Breakdown & History -->
+        <div class="stats-columns">
+          <!-- Move Distribution -->
+          <div class="glass-panel stats-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Move Distribution</h3>
+                <p class="panel-subtitle">Your historical picks across all rounds</p>
+              </div>
+            </div>
+
+            <div class="distribution-list">
+              <div class="dist-row">
+                <div class="dist-label-row">
+                  <span class="dist-name">🪨 Rock</span>
+                  <span id="dist-rock-val" class="dist-count tabular-nums">0 (0%)</span>
+                </div>
+                <div class="dist-track">
+                  <div id="dist-rock-bar" class="dist-fill dist-fill-rock" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="dist-row">
+                <div class="dist-label-row">
+                  <span class="dist-name">📄 Paper</span>
+                  <span id="dist-paper-val" class="dist-count tabular-nums">0 (0%)</span>
+                </div>
+                <div class="dist-track">
+                  <div id="dist-paper-bar" class="dist-fill dist-fill-paper" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="dist-row">
+                <div class="dist-label-row">
+                  <span class="dist-name">✂️ Scissors</span>
+                  <span id="dist-scissors-val" class="dist-count tabular-nums">0 (0%)</span>
+                </div>
+                <div class="dist-track">
+                  <div id="dist-scissors-bar" class="dist-fill dist-fill-scissors" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Last 10 Rounds History -->
+          <div class="glass-panel stats-panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">Game History (Last 10 Rounds)</h3>
+                <p class="panel-subtitle">Most recent rounds appear first</p>
+              </div>
+            </div>
+            <div id="stats-history-list" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: HOW TO PLAY ==================== -->
+      <section id="rules-view" class="view-section" aria-labelledby="rules-heading" hidden>
+        <div class="section-header-row">
+          <div>
+            <h2 id="rules-heading" class="section-title">How to Play</h2>
+            <p class="section-subtitle">Master the classic rules, AI difficulty levels, and local Two Player mode.</p>
+          </div>
+          <div class="section-header-actions">
+            <button type="button" id="btn-rules-play" class="arcade-btn arcade-btn-primary">
+              Play Now
+            </button>
+            <button type="button" class="arcade-btn arcade-btn-ghost" data-nav="home">
+              Back to Home
+            </button>
+          </div>
+        </div>
+
+        <div class="rules-layout">
+          <!-- Visual Matchup Diagram -->
+          <div class="glass-panel rules-diagram-card">
+            <h3 class="panel-title">The Winning Triangle</h3>
+            <p class="panel-subtitle">Every move defeats one opponent and yields to another.</p>
+
+            <div class="triangle-diagram" aria-label="Rock beats Scissors, Scissors beats Paper, Paper beats Rock">
+              <svg class="triangle-svg" viewBox="0 0 320 260" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="tri-grad" x1="0" y1="0" x2="320" y2="260" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="50%" stop-color="#818cf8" />
+                    <stop offset="100%" stop-color="#c084fc" />
+                  </linearGradient>
+                  <marker id="arrow-head" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+                    <polygon points="0 0, 8 3.5, 0 7" fill="#38bdf8" />
+                  </marker>
+                </defs>
+                <!-- Rock (Top) -> Scissors (Bottom Right) -->
+                <path d="M188 64 L248 168" stroke="url(#tri-grad)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow-head)" />
+                <!-- Scissors (Bottom Right) -> Paper (Bottom Left) -->
+                <path d="M214 206 L106 206" stroke="url(#tri-grad)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow-head)" />
+                <!-- Paper (Bottom Left) -> Rock (Top) -->
+                <path d="M72 168 L132 64" stroke="url(#tri-grad)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#arrow-head)" />
+              </svg>
+
+              <div class="tri-node tri-rock">
+                <span class="tri-emoji" aria-hidden="true">🪨</span>
+                <span class="tri-label">Rock</span>
+              </div>
+              <div class="tri-node tri-scissors">
+                <span class="tri-emoji" aria-hidden="true">✂️</span>
+                <span class="tri-label">Scissors</span>
+              </div>
+              <div class="tri-node tri-paper">
+                <span class="tri-emoji" aria-hidden="true">📄</span>
+                <span class="tri-label">Paper</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Official Rules List -->
+          <div class="glass-panel rules-list-card">
+            <h3 class="panel-title">Core Rules</h3>
+            <ul class="rules-list">
+              <li class="rule-item">
+                <span class="rule-icon" aria-hidden="true">🪨</span>
+                <div>
+                  <strong>Rock beats Scissors</strong>
+                  <p>A clenched rock smashes scissors on impact.</p>
+                </div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-icon" aria-hidden="true">✂️</span>
+                <div>
+                  <strong>Scissors beats Paper</strong>
+                  <p>Sharp blades slice straight through paper.</p>
+                </div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-icon" aria-hidden="true">📄</span>
+                <div>
+                  <strong>Paper beats Rock</strong>
+                  <p>Paper wraps completely around rock.</p>
+                </div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-icon" aria-hidden="true">🤝</span>
+                <div>
+                  <strong>Matching Moves Result in a Draw</strong>
+                  <p>If both players choose the same option, the round is a draw and no streak is lost.</p>
+                </div>
+              </li>
+              <li class="rule-item">
+                <span class="rule-icon" aria-hidden="true">🎯</span>
+                <div>
+                  <strong>One Selection Per Round</strong>
+                  <p>Each round gives both players one chance to lock in their move before the 3-2-1-SHOOT reveal.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Modes & Difficulty Reference -->
+        <div class="rules-modes-grid">
+          <div class="glass-panel rule-mode-card">
+            <h3 class="panel-title">Player vs Computer AI</h3>
+            <ul class="compact-info-list">
+              <li><strong>Easy:</strong> Completely random move selection every round.</li>
+              <li><strong>Medium:</strong> Watches recent round patterns to anticipate repeats and cycles.</li>
+              <li><strong>Hard:</strong> Uses an adaptive strategy based on your move history and transitions while keeping fair randomness so every round is winnable.</li>
+            </ul>
+          </div>
+
+          <div class="glass-panel rule-mode-card">
+            <h3 class="panel-title">Two Player Mode</h3>
+            <ul class="compact-info-list">
+              <li><strong>Turn 1:</strong> Player 1 selects Rock, Paper, or Scissors. Their choice stays hidden behind a locked shield.</li>
+              <li><strong>Turn 2:</strong> Player 2 makes their secret selection on the same device.</li>
+              <li><strong>Simultaneous Reveal:</strong> Both choices appear together after the countdown and the winner is crowned.</li>
+            </ul>
+          </div>
+
+          <div class="glass-panel rule-mode-card">
+            <h3 class="panel-title">Keyboard Shortcuts</h3>
+            <ul class="compact-info-list">
+              <li><strong>R or 1:</strong> Choose Rock</li>
+              <li><strong>P or 2:</strong> Choose Paper</li>
+              <li><strong>S or 3:</strong> Choose Scissors</li>
+              <li><strong>Enter or Space:</strong> Advance to Next Round</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message" hidden>
+      <div class="modal-card glass-panel">
+        <h3 id="modal-title" class="modal-title">Reset Scoreboard?</h3>
+        <p id="modal-message" class="modal-message">
+          This will reset the current session wins, draws, total rounds, and active streak back to zero.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel-btn" class="control-btn">Cancel</button>
+          <button type="button" id="modal-confirm-btn" class="control-btn control-btn-danger">Confirm Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Live Feedback Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>
